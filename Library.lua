@@ -4608,6 +4608,7 @@ do
             TextTransparency = 0.4,
             Parent = ToggleLabel,
         })
+        Picker:SetAttribute("SkinHubDynamicLabel", true)
 
         if IsForButton and SlideOverflow then
             Picker.ClipsDescendants = true
@@ -4621,6 +4622,7 @@ do
                 TextXAlignment = Enum.TextXAlignment.Center,
                 Parent = Picker,
             })
+            SlidingLabel:SetAttribute("SkinHubDynamicLabel", true)
         end
 
         New("UIStroke", {
@@ -8397,7 +8399,7 @@ do
             end
 
             if Input.Numeric then
-                if #tostring(Text) > 0 and not tonumber(Text) then
+                if #Text > 0 and not tonumber(Text) and not Text:match("^-?%.?%d*$") then
                     Text = Input.Value
                 end
             end
@@ -8440,15 +8442,13 @@ do
 
         if Input.Finished then
             table.insert(Input.Connections, Box.FocusLost:Connect(function(Enter)
-                if not Enter then
-                    if Input.ClearTextOnBlur then
-                        Box.Text = Input.Value
-                    end
-
+                if not Enter and Input.ClearTextOnBlur then
+                    Box.Text = Input.Value
                     return
                 end
-
-                Input:SetValue(Box.Text)
+                if Box.Text ~= Input.Value then
+                    Input:SetValue(Box.Text)
+                end
             end))
         else
             table.insert(Input.Connections, Box:GetPropertyChangedSignal("Text"):Connect(function()
@@ -8627,6 +8627,7 @@ do
             ZIndex = Bar.ZIndex + 2,
             Parent = Bar,
         })
+        DisplayLabel:SetAttribute("SkinHubDynamicLabel", true)
         New("UIStroke", {
             ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
             Color = GetTextStrokeColor,
@@ -12220,9 +12221,9 @@ function Library:CreateWindow(WindowInfo)
         })
         New("UIListLayout", {
             FillDirection = Enum.FillDirection.Horizontal,
-            HorizontalAlignment = Enum.HorizontalAlignment.Center,
+            HorizontalAlignment = Enum.HorizontalAlignment.Left,
             VerticalAlignment = Enum.VerticalAlignment.Center,
-            Padding = UDim.new(0, 6),
+            Padding = UDim.new(0, 10),
             Parent = TitleHolder,
         })
 
